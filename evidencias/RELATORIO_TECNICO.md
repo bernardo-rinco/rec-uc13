@@ -21,6 +21,8 @@
 
 3- Ao analisar o código do arquivo "main.py", foi notado que o status "HTTP_200_OK" foi adicionado de maneira incorreta no código/decorador da rota. Após localizar o problema, foi feita a substituição para o devido código HTTP correspondente, "HTTP_201_CREATED".
 
+4- Ao analisar o código do arquivo "repositorio.py", foi diagnosticado que o motivo de os valores estarem se somando ao usar a rota "GET /api/eventos/{evento_id}/disponibilidade" se dá por um erro de sintaxe atribuído ao código: em vez de usar o operador "-", foi usado o operador "+". Após isso, a correção foi feita e o resultado obtido foi o esperado.
+
 ## Validação
 0- ![alt text](get-saude.png)
 
@@ -35,11 +37,14 @@
 3- ![alt text](<cadastro invalido com o codigo HTTP 422.png>)
 
 4- ![alt text](<compra dos ingressos.png>)
-4- ![alt text](<comprovação da compras dos ingressos.png>)
-4- 
+4- ![alt text](<comprovante da compra dos ingressos.png>)
+4- ![alt text](<comprovante da compra dos ingressos corrigido.png>)
+
 ## Entrega e versionamento
 1- commit 5bcd7892aab46ae84b1e37bd2fb83fd7df1514a9
 
 2- commit 10fd1861cfde846493ecd8e0d1b76718c6ea65ba
 
 3- commit 9296cd7b3161ed856fe07e71f6775783dd0daccb
+
+4- commit 6805fd16acd883008cd3e834423e581afb387ad8
