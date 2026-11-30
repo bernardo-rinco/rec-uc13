@@ -6,6 +6,8 @@ class CapacidadeEsgotadaError(Exception): # essa classe de exceção personaliza
     pass
 class SaldoInsuficienteError(Exception): # essa classe de exceção personalizada foi criada para indicar que a quantidade de ingressos a ser cancelada é maior do que a quantidade de ingressos vendidos para um evento.
     pass
+class CapacidadeInvalidaError(Exception): # essa classe de exceção personalizada foi criada para indicar que a capacidade de um evento não pode ser menor do que a quantidade de ingressos já vendidos.
+    pass
 
 RAIZ = Path(__file__).resolve().parents[1]
 CAMINHO_BANCO = Path(os.environ.get(
@@ -136,6 +138,72 @@ def cancelar_ingressos(evento_id: int, quantidade: int):
     except SaldoInsuficienteError:
         conexao.rollback()
         raise
+    except Exception as e:
+        conexao.rollback()
+        raise e
+    finally:
+        conexao.close() # foi feita a adição de um bloco try-except para capturar qualquer exceção que ocorra durante a execução da função e garantir que a transação seja revertida em caso de erro.
+
+def atualizar_evento(evento_id: int, nome: str | None, capacidade: int | None):
+    conexao = conectar()
+    try:
+        evento = buscar_evento(evento_id)
+        if evento is None:
+            return None # Sinaliza 404
+
+        novo_nome = nome if nome is not None else evento["nome"]
+        nova_capacidade = capacidade if capacidade is not None else evento["capacidade"]
+
+        # Regra de negócio: capacidade não pode ser menor que os ingressos já vendidos
+        if nova_capacidade < evento["ingressos_vendidos"]:
+            raise CapacidadeInvalidaError("Capacidade não pode ser menor que os ingressos vendidos.")
+
+        cursor = conexao.execute(
+            "UPDATE eventos SET nome = ?, capacidade = ? WHERE id = ?",
+            (novo_nome, nova_capacidade, evento_id),
+        )
+        conexao.commit()
+        
+        linha = conexao.execute(
+            "SELECT id, nome, capacidade, ingressos_vendidos FROM eventos WHERE id = ?",
+            (evento_id,),
+        ).fetchone()
+        return dict(linha)
+    except Exception as e:
+        conexao.rollback()
+        raise e
+    finally:
+        conexao.close()
+
+def obter_ocupacao():
+    conexao = conectar()
+    try:
+        linha = conexao.execute(
+            """SELECT 
+                 COUNT(id) as total_eventos,
+                 COALESCE(SUM(capacidade), 0) as capacidade_total,
+                 COALESCE(SUM(ingressos_vendidos), 0) as ingressos_vendidos,
+                 COALESCE(SUM(capacidade - ingressos_vendidos), 0) as vagas_disponiveis
+               FROM eventos"""
+        ).fetchone()
+        return dict(linha)
+    finally:
+        conexao.close()
+
+def deletar_evento(evento_id: int):
+    conexao = conectar()
+    try:
+        evento = buscar_evento(evento_id)
+        if evento is None:
+            return None # Sinaliza 404
+
+        # Regra de negócio: não pode deletar se houver vendas
+        if evento["ingressos_vendidos"] > 0:
+            raise SaldoInsuficienteError("Não é possível excluir um evento com ingressos vendidos.")
+
+        conexao.execute("DELETE FROM eventos WHERE id = ?", (evento_id,))
+        conexao.commit()
+        return True # Sinaliza 204 (sucesso)
     except Exception as e:
         conexao.rollback()
         raise e

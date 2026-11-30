@@ -33,6 +33,12 @@
 
 7- Correção de Cancelamento (409): Adicionada a condição AND ingressos_vendidos >= ? na query de UPDATE para impedir saldo negativo. O repositório lança SaldoInsuficienteError se a operação for recusada, e a rota captura esse erro, retornando HTTP 409 (Conflict). O evento inexistente retorna 404 e a quantidade inválida é barrada pelo schema (422). O banco é preservado via rollback.
 
+8- PUT (/api/eventos/{id}): Criado schema com campos opcionais (422 automático para valores inválidos). O repositório valida se a nova capacidade não é menor que os ingressos vendidos (dispara 409). Sucesso retorna 200, evento inexistente retorna 404.
+
+GET (/api/relatorios/ocupacao): Query SQL única com COUNT e SUM para calcular os totais. Uso de COALESCE para evitar retornos nulos. Retorna 200.
+
+DELETE (/api/eventos/{id}): O repositório impede a exclusão se houver ingressos vendidos (dispara 409) e retorna None se o ID não existir (404). Sucesso retorna 204 No Content.
+
 ## Validação
 0- ![alt text](get-saude.png)
 
@@ -62,6 +68,15 @@
 7- ![alt text](<ID ausente 404.png>)
 7- ![alt text](<quantidade não positiva 422.png>)
 
+8- ![alt text](<GRT teste (api-relatorios-ocupacao.png>)
+8- ![alt text](<DELETE Eventos sem vendas 204-1.png>)
+8- ![alt text](<DELETE ID inexistente 404.png>)
+8- ![alt text](<DELETE Eventos sem vendas 204.png>)
+8- ![alt text](<PUT modificar nome 200.png>)
+8- ![alt text](<PUT  ID inexistente 404.png>)
+8- ![alt text](<PUT capacidade abaixo do total de ingressos vendidos 409.png>)
+8- ![alt text](<PUT quantidade não positiva 422.png>)
+
 ## Entrega e versionamento
 1- commit 5bcd7892aab46ae84b1e37bd2fb83fd7df1514a9
 
@@ -75,4 +90,4 @@
  
 6- commit f5c7aac9ef7394f90d89c19bba1d28a886f3812d
 
-7- 
+7- commit 617516a7262c7e039c119d2be96d694659649c23

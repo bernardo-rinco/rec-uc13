@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException, status
 from . import repositorio
 from .schemas import EventoEntrada, PedidoIngressos
 from .repositorio import registrar_ingressos, CapacidadeEsgotadaError # essa importação foi adicionada para permitir o uso da exceção personalizada CapacidadeEsgotadaError no código da API.
+from .schemas import EventoEntrada, PedidoIngressos, EventoAtualizacao # essa importação foi adicionada para permitir o uso da classe EventoAtualizacao no código da API.
 
 app = FastAPI(title="API de Eventos — UC-13", version="0.2")
 
@@ -64,3 +65,32 @@ def cancelar_ingressos(evento_id: int, pedido: PedidoIngressos):
             detail="Não é possível cancelar mais ingressos do que os vendidos."
         )# foi feita a adição de um bloco try-except para capturar a exceção SaldoInsuficienteError e retornar um HTTP 409 Conflict com uma mensagem de erro apropriada.
 
+@app.put("/api/eventos/{evento_id}", status_code=status.HTTP_200_OK)
+def atualizar(evento_id: int, dados: EventoAtualizacao):
+    try:
+        resultado = repositorio.atualizar_evento(evento_id, dados.nome, dados.capacidade)
+        if resultado is None:
+            raise HTTPException(status_code=404, detail="Evento não encontrado")
+        return resultado
+    except repositorio.CapacidadeInvalidaError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A capacidade não pode ser menor que o total de ingressos vendidos."
+        )
+
+@app.get("/api/relatorios/ocupacao", status_code=status.HTTP_200_OK)
+def relatorio_ocupacao():
+    return repositorio.obter_ocupacao()
+
+@app.delete("/api/eventos/{evento_id}", status_code=status.HTTP_204_NO_CONTENT)
+def excluir(evento_id: int):
+    try:
+        resultado = repositorio.deletar_evento(evento_id)
+        if resultado is None:
+            raise HTTPException(status_code=404, detail="Evento não encontrado")
+        # No FastAPI, retornar None com status 204 significa "No Content" (sucesso sem corpo)
+    except repositorio.SaldoInsuficienteError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Não é possível excluir um evento que já possui vendas." # foi feita a adição de um bloco try-except para capturar a exceção SaldoInsuficienteError e retornar um HTTP 409 Conflict com uma mensagem de erro apropriada.
+        )
