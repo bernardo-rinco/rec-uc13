@@ -23,6 +23,8 @@
 
 4- Ao analisar o código do arquivo "repositorio.py", foi diagnosticado que o motivo de os valores estarem se somando ao usar a rota "GET /api/eventos/{evento_id}/disponibilidade" se dá por um erro de sintaxe atribuído ao código: em vez de usar o operador "-", foi usado o operador "+". Após isso, a correção foi feita e o resultado obtido foi o esperado.
 
+5- Para fazer a correção de Rota (404): Adicionada a chamada repositorio.buscar_evento(evento_id) antes do bloco de compra. Se o evento não existir, a API agora retorna HTTP 404 imediatamente, em vez de disparar o erro de capacidade esgotada (409) ou erro interno (500). Ja a correção de Overbooking (409): A query de UPDATE no banco de dados foi alterada para validar se a nova compra ultrapassa a capacidade (WHERE (ingressos_vendidos + ?) <= capacidade). Caso ultrapasse, o repositório lança uma exceção que é capturada pela rota, retornando HTTP 409 (Conflict) em vez de erro 500. O banco permanece íntegro.
+
 ## Validação
 0- ![alt text](get-saude.png)
 
@@ -40,6 +42,11 @@
 4- ![alt text](<comprovante da compra dos ingressos.png>)
 4- ![alt text](<comprovante da compra dos ingressos corrigido.png>)
 
+5- ![alt text](<POST-venda válida 201.png>)
+5- ![alt text](<POST-vagas insuficientes 409.png>)
+5- ![alt text](<POST-para evento ausente 404.png>)
+5- ![alt text](<cadastro invalido com o codigo HTTP 422-1.png>)
+
 ## Entrega e versionamento
 1- commit 5bcd7892aab46ae84b1e37bd2fb83fd7df1514a9
 
@@ -48,3 +55,5 @@
 3- commit 9296cd7b3161ed856fe07e71f6775783dd0daccb
 
 4- commit 6805fd16acd883008cd3e834423e581afb387ad8
+
+5- commit 49abe23e670890621acb5efa86bf48762ca124d4
