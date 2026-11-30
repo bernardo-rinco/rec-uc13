@@ -91,9 +91,9 @@ def listar_mais_vendidos(limite: int = 3):
     try:
         linhas = conexao.execute(
             """SELECT id, nome, capacidade, ingressos_vendidos
-               FROM eventos
-               ORDER BY ingressos_vendidos ASC, id ASC
-               LIMIT ?""",
+            FROM eventos
+            ORDER BY ingressos_vendidos DESC, id ASC
+            LIMIT ?""", # foi feita a adição de uma cláusula ORDER BY para ordenar os eventos pelo número de ingressos vendidos em ordem decrescente e, em caso de empate, pelo ID do evento em ordem crescente.
             (limite,),
         ).fetchall()
         return [dict(linha) for linha in linhas]
