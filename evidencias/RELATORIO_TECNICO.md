@@ -12,7 +12,7 @@
 
 4- Ao executar a rota GET /api/eventos/{evento_id}/disponibilidade, foi notado um erro, pois, ao comprar os ingressos, em vez de a API fazer a subtração de ingressos comprados menos a quantidade de ingressos disponíveis, ela estava fazendo o oposto e somando as duas.
 
-
+5- Na tentativa de executar os testes do endpoint POST /api/eventos/{evento_id}/ingressos, foram identificados dois erros. O primeiro é de capacidade na compra de ingressos: quando se tenta comprar mais ingressos do que a quantidade disponível, a API não barra a requisição, fazendo com que a consulta da capacidade do evento mostre um número de ingressos vendidos maior que a capacidade máxima. Já o segundo erro ocorre na mesma rota POST /api/eventos/{evento_id}/ingressos, que retorna erro interno do servidor (500) em vez do retorno esperado de evento não encontrado (404).
 
 ## Intervenções
 1- Analisando essa mensagem, foi notado que, no código do "repositorio.py", o banco que estava sendo referenciado para fazer as consultas era um banco vazio, então fizemos a mudança para um banco com valores existentes.

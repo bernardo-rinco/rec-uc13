@@ -2,6 +2,8 @@
 import os
 import sqlite3
 from pathlib import Path
+class CapacidadeEsgotadaError(Exception): # essa classe de exceção personalizada foi criada para indicar que a capacidade máxima de ingressos para um evento foi atingida.
+    pass
 
 RAIZ = Path(__file__).resolve().parents[1]
 CAMINHO_BANCO = Path(os.environ.get(
@@ -51,16 +53,24 @@ def criar_evento(nome: str, capacidade: int):
 def registrar_ingressos(evento_id: int, quantidade: int):
     conexao = conectar()
     try:
-        conexao.execute(
-            "UPDATE eventos SET ingressos_vendidos = ingressos_vendidos + ? WHERE id = ?",
-            (quantidade, evento_id),
-        )
+        cursor = conexao.execute(
+            "UPDATE eventos SET ingressos_vendidos = ingressos_vendidos + ? WHERE id = ? AND (ingressos_vendidos + ?) <= capacidade",
+            (quantidade, evento_id, quantidade),
+        )# foi feita a adição de uma cláusula WHERE para garantir que a atualização só ocorra se a quantidade de ingressos vendidos mais a quantidade solicitada não exceder a capacidade do evento.
+
+        if cursor.rowcount == 0: # foi feita a adição de uma verificação para garantir que a atualização ocorreu, caso contrário, lança uma exceção personalizada CapacidadeEsgotadaError.
+            conexao.rollback()
+            raise CapacidadeEsgotadaError("Capacidade do evento excedida ou evento não encontrado.")
+        
         conexao.commit()
         linha = conexao.execute(
             "SELECT id, nome, capacidade, ingressos_vendidos FROM eventos WHERE id = ?",
             (evento_id,),
         ).fetchone()
         return dict(linha) if linha is not None else None
+    except Exception as e:
+        conexao.rollback()
+        raise e # foi feita a adição de um bloco try-except para capturar qualquer exceção que ocorra durante a execução da função e garantir que a transação seja revertida em caso de erro.
     finally:
         conexao.close()
 

@@ -2,6 +2,7 @@
 from fastapi import FastAPI, HTTPException, status
 from . import repositorio
 from .schemas import EventoEntrada, PedidoIngressos
+from .repositorio import registrar_ingressos, CapacidadeEsgotadaError # essa importação foi adicionada para permitir o uso da exceção personalizada CapacidadeEsgotadaError no código da API.
 
 app = FastAPI(title="API de Eventos — UC-13", version="0.2")
 
@@ -31,8 +32,11 @@ def comprar_ingressos(evento_id: int, pedido: PedidoIngressos):
     evento = repositorio.buscar_evento(evento_id)
     if evento is None:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
-    atualizado = repositorio.registrar_ingressos(evento_id, pedido.quantidade)
-    return atualizado
+    try: # foi atribuido uma estrtura de tratamentos de erros para capturar a exceção CapacidadeEsgotadaError e retornar um HTTP 409 Conflict com uma mensagem de erro apropriada.
+        atualizado = repositorio.registrar_ingressos(evento_id, pedido.quantidade)
+        return atualizado
+    except repositorio.CapacidadeEsgotadaError:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Não há ingressos suficientes disponíveis para este evento.") # foi feita duas alterações, a primeira foi a troca do tipo de exceção para Exception e a segunda foi a adição de uma mensagem de erro mais detalhada.
 
 @app.get("/api/eventos/{evento_id}/disponibilidade")
 def disponibilidade(evento_id: int):
