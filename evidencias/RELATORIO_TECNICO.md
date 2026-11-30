@@ -14,7 +14,9 @@
 
 5- Na tentativa de executar os testes do endpoint POST /api/eventos/{evento_id}/ingressos, foram identificados dois erros. O primeiro é de capacidade na compra de ingressos: quando se tenta comprar mais ingressos do que a quantidade disponível, a API não barra a requisição, fazendo com que a consulta da capacidade do evento mostre um número de ingressos vendidos maior que a capacidade máxima. Já o segundo erro ocorre na mesma rota POST /api/eventos/{evento_id}/ingressos, que retorna erro interno do servidor (500) em vez do retorno esperado de evento não encontrado (404).
 
-6- ao execultar a rota "GET /api/relatorios/mais-vendidos" foi notado que n o ranking de não estava na ordem certa
+6- Ao executar a rota GET /api/relatorios/mais-vendidos, foi notado que o ranking não estava na ordem correta.
+
+7- Ao tentar executar os testes, alguns processos não estavam funcionando. Por exemplo, ao tentar excluir uma quantidade de ingressos maior do que a quantidade de ingressos vendidos, o programa retorna um erro "500" inesperado, quando deveria retornar o erro "409".
 
 ## Intervenções
 1- Analisando essa mensagem, foi notado que, no código do "repositorio.py", o banco que estava sendo referenciado para fazer as consultas era um banco vazio, então fizemos a mudança para um banco com valores existentes.
@@ -28,6 +30,8 @@
 5- Para fazer a correção de Rota (404): Adicionada a chamada repositorio.buscar_evento(evento_id) antes do bloco de compra. Se o evento não existir, a API agora retorna HTTP 404 imediatamente, em vez de disparar o erro de capacidade esgotada (409) ou erro interno (500). Ja a correção de Overbooking (409): A query de UPDATE no banco de dados foi alterada para validar se a nova compra ultrapassa a capacidade (WHERE (ingressos_vendidos + ?) <= capacidade). Caso ultrapasse, o repositório lança uma exceção que é capturada pela rota, retornando HTTP 409 (Conflict) em vez de erro 500. O banco permanece íntegro.
 
 6- Inspecionando mais de perto o código, notou-se que havia um erro de sintaxe nos arquivos "repositorio.py". Então, foi adicionada uma cláusula "ORDER BY" para ordenar os eventos pelo número de ingressos vendidos, em ordem decrescente, e, em caso de empate, pelo ID do evento, em ordem crescente.
+
+7- Correção de Cancelamento (409): Adicionada a condição AND ingressos_vendidos >= ? na query de UPDATE para impedir saldo negativo. O repositório lança SaldoInsuficienteError se a operação for recusada, e a rota captura esse erro, retornando HTTP 409 (Conflict). O evento inexistente retorna 404 e a quantidade inválida é barrada pelo schema (422). O banco é preservado via rollback.
 
 ## Validação
 0- ![alt text](get-saude.png)
@@ -54,6 +58,10 @@
 6- ![alt text](<ORDER BY-incorreto.png>)
 6- ![alt text](<ORDER BY-correto.png>)
 
+7- ![alt text](<409 e preservar os dados.png>)
+7- ![alt text](<ID ausente 404.png>)
+7- ![alt text](<quantidade não positiva 422.png>)
+
 ## Entrega e versionamento
 1- commit 5bcd7892aab46ae84b1e37bd2fb83fd7df1514a9
 
@@ -64,3 +72,7 @@
 4- commit 6805fd16acd883008cd3e834423e581afb387ad8
 
 5- commit 49abe23e670890621acb5efa86bf48762ca124d4
+ 
+6- commit f5c7aac9ef7394f90d89c19bba1d28a886f3812d
+
+7- 

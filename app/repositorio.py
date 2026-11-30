@@ -4,6 +4,8 @@ import sqlite3
 from pathlib import Path
 class CapacidadeEsgotadaError(Exception): # essa classe de exceção personalizada foi criada para indicar que a capacidade máxima de ingressos para um evento foi atingida.
     pass
+class SaldoInsuficienteError(Exception): # essa classe de exceção personalizada foi criada para indicar que a quantidade de ingressos a ser cancelada é maior do que a quantidade de ingressos vendidos para um evento.
+    pass
 
 RAIZ = Path(__file__).resolve().parents[1]
 CAMINHO_BANCO = Path(os.environ.get(
@@ -103,14 +105,26 @@ def listar_mais_vendidos(limite: int = 3):
 def cancelar_ingressos(evento_id: int, quantidade: int):
     conexao = conectar()
     try:
+        # A cláusula WHERE garante que só cancela se houver saldo suficiente
         cursor = conexao.execute(
             """UPDATE eventos
                SET ingressos_vendidos = ingressos_vendidos - ?
-               WHERE id = ?""",
-            (quantidade, evento_id),
+               WHERE id = ? AND ingressos_vendidos >= ?""",
+            (quantidade, evento_id, quantidade),
         )
+        
+        # Se nenhuma linha foi afetada, ou o evento não existe ou não há saldo
         if cursor.rowcount == 0:
-            return None
+            conexao.rollback()
+            
+            # Verifica se o evento existe para diferenciar 404 de 409
+            evento = buscar_evento(evento_id)
+            if evento is None:
+                return None  # Sinaliza 404 para a rota
+            
+            # Se o evento existe, o erro é falta de saldo
+            raise SaldoInsuficienteError("Não há ingressos vendidos suficientes para cancelar.")
+            
         conexao.commit()
         linha = conexao.execute(
             """SELECT id, nome, capacidade, ingressos_vendidos
@@ -118,5 +132,12 @@ def cancelar_ingressos(evento_id: int, quantidade: int):
             (evento_id,),
         ).fetchone()
         return dict(linha)
+        
+    except SaldoInsuficienteError:
+        conexao.rollback()
+        raise
+    except Exception as e:
+        conexao.rollback()
+        raise e
     finally:
-        conexao.close()
+        conexao.close() # foi feita a adição de um bloco try-except para capturar qualquer exceção que ocorra durante a execução da função e garantir que a transação seja revertida em caso de erro.
