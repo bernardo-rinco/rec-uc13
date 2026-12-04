@@ -104,3 +104,5 @@ DELETE (/api/eventos/{id}): O repositório impede a exclusão se houver ingresso
 8- commit 0ff6a97b835c4b5503b84fdeb5065939265c83f7
 
 9- commit 54cdffcde2fee95a909adb5f2dea6b568b9f306d
+
+10- commit 5bca2fb74b964c57b551dc870776b498c6ada0ff
