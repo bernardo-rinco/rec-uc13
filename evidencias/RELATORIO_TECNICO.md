@@ -43,6 +43,8 @@ DELETE (/api/eventos/{id}): O repositório impede a exclusão se houver ingresso
 
 9- para solucionar esse problema é bem simples basta vc  execulta "POST/api/eventos/{evento_id}/cancelamentos" selecionr o id do evento e quantidade de ingressos que deseja caancelar. Nesse caso eu apenas cancelei a quantidade de ingressos que estava assima do limite, pois essa compra dessses ingressos foi feita antes da função que n permite exeder o limite de ingressos ser criada.
 
+10- foi feita uma alteração no codigo do arqquivo "repositorio.py, main.py" pois ali avia uma falha que permitia a API aceita vendas acima do limite de ingressos que poderia ser vendido.
+
 ## Validação
 0- ![alt text](get-saude.png)
 
@@ -100,3 +102,5 @@ DELETE (/api/eventos/{id}): O repositório impede a exclusão se houver ingresso
 7- commit 617516a7262c7e039c119d2be96d694659649c23
 
 8- commit 0ff6a97b835c4b5503b84fdeb5065939265c83f7
+
+9- commit 54cdffcde2fee95a909adb5f2dea6b568b9f306d

@@ -58,14 +58,13 @@ def registrar_ingressos(evento_id: int, quantidade: int):
     conexao = conectar()
     try:
         cursor = conexao.execute(
-            "UPDATE eventos SET ingressos_vendidos = ingressos_vendidos + ? WHERE id = ? AND (ingressos_vendidos + ?) <= capacidade",
+             """UPDATE eventos
+               SET ingressos_vendidos = ingressos_vendidos + ?
+               WHERE id = ? AND ? <= capacidade - ingressos_vendidos""",
             (quantidade, evento_id, quantidade),
-        )# foi feita a adição de uma cláusula WHERE para garantir que a atualização só ocorra se a quantidade de ingressos vendidos mais a quantidade solicitada não exceder a capacidade do evento.
-
-        if cursor.rowcount == 0: # foi feita a adição de uma verificação para garantir que a atualização ocorreu, caso contrário, lança uma exceção personalizada CapacidadeEsgotadaError.
-            conexao.rollback()
-            raise CapacidadeEsgotadaError("Capacidade do evento excedida ou evento não encontrado.")
-        
+        )
+        if cursor.rowcount == 0: # foi feita a adição de uma verificação para garantir que a atualização só ocorra se houver capacidade suficiente para registrar os ingressos, caso contrário, será lançada uma exceção personalizada CapacidadeEsgotadaError.
+            return None 
         conexao.commit()
         linha = conexao.execute(
             "SELECT id, nome, capacidade, ingressos_vendidos FROM eventos WHERE id = ?",

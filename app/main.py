@@ -33,12 +33,11 @@ def comprar_ingressos(evento_id: int, pedido: PedidoIngressos):
     evento = repositorio.buscar_evento(evento_id)
     if evento is None:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
-    try: # foi atribuido uma estrtura de tratamentos de erros para capturar a exceção CapacidadeEsgotadaError e retornar um HTTP 409 Conflict com uma mensagem de erro apropriada.
-        atualizado = repositorio.registrar_ingressos(evento_id, pedido.quantidade)
-        return atualizado
-    except repositorio.CapacidadeEsgotadaError:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Não há ingressos suficientes disponíveis para este evento.") # foi feita duas alterações, a primeira foi a troca do tipo de exceção para Exception e a segunda foi a adição de uma mensagem de erro mais detalhada.
-
+    atualizado = repositorio.registrar_ingressos(evento_id, pedido.quantidade)
+    if atualizado is None:
+        raise HTTPException(status_code=409, detail="Ingressos insuficientes")
+    return atualizado
+# # foi atribuido uma estrtura de tratamentos de erros para capturar a exceção CapacidadeEsgotadaError e retornar um HTTP 409 Conflict com uma mensagem de erro apropriada.
 @app.get("/api/eventos/{evento_id}/disponibilidade")
 def disponibilidade(evento_id: int):
     resultado = repositorio.consultar_disponibilidade(evento_id)
