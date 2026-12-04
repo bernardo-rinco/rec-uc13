@@ -18,6 +18,8 @@
 
 7- Ao tentar executar os testes, alguns processos não estavam funcionando. Por exemplo, ao tentar excluir uma quantidade de ingressos maior do que a quantidade de ingressos vendidos, o programa retorna um erro "500" inesperado, quando deveria retornar o erro "409".
 
+9- notace que que ao execultar "GET/api/eventos" o evento de id 6 está com mais ingressos vendidos doque capacidade permitida.
+
 ## Intervenções
 1- Analisando essa mensagem, foi notado que, no código do "repositorio.py", o banco que estava sendo referenciado para fazer as consultas era um banco vazio, então fizemos a mudança para um banco com valores existentes.
 
@@ -38,6 +40,8 @@
 GET (/api/relatorios/ocupacao): Query SQL única com COUNT e SUM para calcular os totais. Uso de COALESCE para evitar retornos nulos. Retorna 200.
 
 DELETE (/api/eventos/{id}): O repositório impede a exclusão se houver ingressos vendidos (dispara 409) e retorna None se o ID não existir (404). Sucesso retorna 204 No Content.
+
+9- para solucionar esse problema é bem simples basta vc  execulta "POST/api/eventos/{evento_id}/cancelamentos" selecionr o id do evento e quantidade de ingressos que deseja caancelar. Nesse caso eu apenas cancelei a quantidade de ingressos que estava assima do limite, pois essa compra dessses ingressos foi feita antes da função que n permite exeder o limite de ingressos ser criada.
 
 ## Validação
 0- ![alt text](get-saude.png)
@@ -77,6 +81,9 @@ DELETE (/api/eventos/{id}): O repositório impede a exclusão se houver ingresso
 8- ![alt text](<PUT capacidade abaixo do total de ingressos vendidos 409.png>)
 8- ![alt text](<PUT quantidade não positiva 422.png>)
 
+9- ![alt text](<atualização dos ingressos id 6.png>)
+9- ![alt text](<verificação da compra dos ingressos acima do limite.png>)
+
 ## Entrega e versionamento
 1- commit 5bcd7892aab46ae84b1e37bd2fb83fd7df1514a9
 
@@ -91,3 +98,5 @@ DELETE (/api/eventos/{id}): O repositório impede a exclusão se houver ingresso
 6- commit f5c7aac9ef7394f90d89c19bba1d28a886f3812d
 
 7- commit 617516a7262c7e039c119d2be96d694659649c23
+
+8- commit 0ff6a97b835c4b5503b84fdeb5065939265c83f7
