@@ -45,6 +45,8 @@ DELETE (/api/eventos/{id}): O repositório impede a exclusão se houver ingresso
 
 10- foi feita uma alteração no codigo do arqquivo "repositorio.py, main.py" pois ali avia uma falha que permitia a API aceita vendas acima do limite de ingressos que poderia ser vendido.
 
+11- preenchimento do arquivo "README.md" e tambem foi implementado a declaraação como foi solicitado via email. 
+
 ## Validação
 0- ![alt text](get-saude.png)
 

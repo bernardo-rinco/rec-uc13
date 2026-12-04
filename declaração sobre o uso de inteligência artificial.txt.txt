@@ -1,0 +1,5 @@
+Eu Bernardo NUnes Rinco, estudante do curso Técnico em Informática, 
+declaro que utilizei inteligência artificial (Claude, da Anthropic) no projeto da rec-UC13 apenas para:
+- tirar dúvidas sobre o projeto.
+- auxiliar na redação de textos do arquivo RELATORIO_TECNICO.
+- elaborar o texto do arquivo README.
